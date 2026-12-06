@@ -1,0 +1,68 @@
+# [Created by task 3.5.0 12/3/2026 15:53:22]
+data.location=/home/ruslan/.task
+news.version=3.5.0
+
+# To use the default location of the XDG directories,
+# move this configuration file from ~/.taskrc to ~/.config/task/taskrc and update location config as follows:
+
+#data.location=~/.local/share/task
+#hooks.location=~/.config/task/hooks
+
+# Color theme (uncomment one to use)
+include default.theme
+#include light-16.theme
+#include light-256.theme
+#include bubblegum-256.theme
+#include dark-16.theme
+#include dark-256.theme
+#include dark-red-256.theme
+#include dark-green-256.theme
+#include dark-blue-256.theme
+#include dark-violets-256.theme
+#include dark-yellow-green.theme
+#include dark-gray-256.theme
+#include dark-gray-blue-256.theme
+#include solarized-dark-256.theme
+#include solarized-light-256.theme
+#include no-color.theme
+
+
+# ── Planning setup ─────────────────────────────────────────────
+# sch: = day I plan to do it (set in weekly/daily planning); due: = hard deadline.
+# Title starts with the external ticket key. +action = my own to-do.
+weekstart=monday
+search.case.sensitive=no
+
+# today — what I do today: planned for today or earlier (rolled over), due, or started
+report.today.description=Planned for today
+report.today.filter=status:pending -WAITING (sch.before:tomorrow or due.before:tomorrow or +ACTIVE)
+report.today.columns=id,start.active,priority,project,tags,scheduled.relative,due.relative,description.count
+report.today.labels=ID,A,P,Proj,Tags,Sch,Due,Description
+report.today.sort=start-,priority-,scheduled+,urgency-
+
+# week — plan for the current week, grouped by day
+report.week.description=Planned this week
+report.week.filter=status:pending -WAITING (sch.before:eow or due.before:eow or +ACTIVE)
+report.week.columns=id,scheduled.formatted,priority,project,tags,due.relative,description.count
+report.week.labels=ID,Day,P,Proj,Tags,Due,Description
+report.week.dateformat=a d.m
+report.week.sort=scheduled+,priority-,urgency-
+
+# backlog — not planned yet; input for weekly planning
+report.backlog.description=Unscheduled
+report.backlog.filter=status:pending -WAITING scheduled.none:
+report.backlog.columns=id,priority,project,tags,due.relative,entry.age,description.count
+report.backlog.labels=ID,P,Proj,Tags,Due,Age,Description
+report.backlog.sort=priority-,due+,entry+
+
+# actions — my own to-dos (reply, review, approve...)
+report.actions.description=My actions
+report.actions.filter=status:pending +action
+report.actions.columns=id,priority,scheduled.relative,due.relative,description.count
+report.actions.labels=ID,P,Sch,Due,Description
+report.actions.sort=scheduled+,priority-
+
+# taskwarrior-tui: number-key shortcuts on selected/marked tasks
+uda.taskwarrior-tui.shortcuts.1=~/.config/taskwarrior-tui/sch-today.sh
+uda.taskwarrior-tui.shortcuts.2=~/.config/taskwarrior-tui/sch-tomorrow.sh
+uda.taskwarrior-tui.shortcuts.3=~/.config/taskwarrior-tui/unschedule.sh

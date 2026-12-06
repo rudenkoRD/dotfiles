@@ -1,0 +1,7 @@
+# stow defaults (replaced by this file)
+\.git
+\.gitignore
+^/README.*
+^/LICENSE.*
+# repo-only files
+^/pkglist\.txt

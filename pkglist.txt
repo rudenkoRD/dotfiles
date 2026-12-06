@@ -1,0 +1,7 @@
+# pacman -S --needed - < <(grep -v '^#' pkglist.txt)
+git
+stow
+jq
+libnotify
+task
+taskwarrior-tui
