@@ -1,0 +1,84 @@
+@define-color bg #1d2021;
+@define-color fg #d5c4a1;
+@define-color dim #7c6f64;
+@define-color sel #3c3836;
+@define-color border #504945;
+@define-color accent #fe8019;
+
+* {
+  all: unset;
+  font-family: "JetBrains Mono Nerd Font", monospace;
+  font-size: 14pt;
+}
+
+scrollbar {
+  opacity: 0;
+}
+
+.box-wrapper {
+  background: @bg;
+  border: 1px solid @border;
+  padding: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.input {
+  caret-color: @accent;
+  color: @fg;
+  padding: 4px 6px;
+  border-bottom: 1px solid @border;
+}
+
+.input placeholder {
+  color: @accent;
+}
+
+.input selection {
+  background: @sel;
+}
+
+.list,
+.placeholder,
+.elephant-hint,
+.preview-box {
+  color: @fg;
+}
+
+.item-box {
+  padding: 2px 6px;
+}
+
+child:selected .item-box,
+row:selected .item-box {
+  background: @sel;
+  color: @accent;
+}
+
+.item-image,
+.item-image-text {
+  -gtk-icon-size: 0;
+  font-size: 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.item-subtext {
+  font-size: 11pt;
+  color: @dim;
+}
+
+.keybinds,
+.item-quick-activation {
+  opacity: 0;
+}
+
+.error {
+  padding: 4px 6px;
+  color: #fb4934;
+}
+
+popover {
+  background: @bg;
+  border: 1px solid @border;
+  padding: 4px;
+}

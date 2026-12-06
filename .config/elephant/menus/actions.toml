@@ -1,0 +1,23 @@
+name = "actions"
+name_pretty = "Actions"
+hide_name_pretty_prefix = true
+
+[[entries]]
+text = "ticket"
+subtext = "claude /ticket <clipboard>"
+actions = { "run" = "/home/ruslan/.local/bin/claude-action ticket" }
+
+[[entries]]
+text = "review"
+subtext = "claude /review <clipboard>"
+actions = { "run" = "/home/ruslan/.local/bin/claude-action review" }
+
+[[entries]]
+text = "qa_summary"
+subtext = "claude /qa_summary <clipboard>"
+actions = { "run" = "/home/ruslan/.local/bin/claude-action qa_summary" }
+
+[[entries]]
+text = "cd"
+subtext = "terminal in folder"
+actions = { "run" = "/home/ruslan/.local/bin/term-in" }

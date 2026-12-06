@@ -1,7 +1,34 @@
-# pacman -S --needed - < <(grep -v '^#' pkglist.txt)
+# repo:  sudo pacman -S --needed - < <(sed -n '/^# aur/q;/^[^#]/p' pkglist.txt)
+# aur:   yay -S --needed $(sed -n '/^# aur/,$p' pkglist.txt | grep -v '^#')
+# base
 git
 stow
 jq
 libnotify
+github-cli
+neovim
+fish
+eza
+alacritty
+ttf-jetbrains-mono-nerd
+lazygit
+# desktop
+hyprland
+hypridle
+hyprlock
+hyprpaper
+waybar
+swaync
+blueman
+# planning
 task
 taskwarrior-tui
+# aur
+walker-bin
+elephant-bin
+elephant-calc-bin
+elephant-clipboard-bin
+elephant-desktopapplications-bin
+elephant-menus-bin
+elephant-runner-bin
+elephant-windows-bin
