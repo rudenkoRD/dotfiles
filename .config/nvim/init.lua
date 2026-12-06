@@ -200,6 +200,15 @@ vim.api.nvim_create_autocmd("Filetype", {
 	command = "setlocal spell tw=80 colorcolumn=81",
 })
 -- TODO: no autocomplete in text
+--
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "markdown",
+	callback = function()
+		vim.opt_local.wrap = true
+		vim.opt_local.linebreak = true
+		vim.opt_local.breakindent = true
+	end,
+})
 
 -------------------------------------------------------------------------------
 --
@@ -209,7 +218,36 @@ vim.api.nvim_create_autocmd("Filetype", {
 -- first, grab the manager
 -- https://github.com/folke/lazy.nvim
 --
-local filetypes = { "dart", "go", "lua", "rust", "odin", "cpp" }
+-- treesitter parser names
+local ts_parsers = {
+	"dart",
+	"go",
+	"lua",
+	"rust",
+	"odin",
+	"cpp",
+	-- web (expo/react-native + typescript)
+	"typescript",
+	"tsx",
+	"javascript",
+	"json",
+	"css",
+}
+-- vim filetypes that map onto the parsers above
+local ts_filetypes = {
+	"dart",
+	"go",
+	"lua",
+	"rust",
+	"odin",
+	"cpp",
+	"typescript",
+	"typescriptreact",
+	"javascript",
+	"javascriptreact",
+	"json",
+	"css",
+}
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.loop.fs_stat(lazypath) then
@@ -225,6 +263,13 @@ end
 vim.opt.rtp:prepend(lazypath)
 -- then, setup!
 require("lazy").setup({
+	-- Lean 4 (infoview, unicode abbreviations, LSP)
+	{
+		"Julian/lean.nvim",
+		event = { "BufReadPre *.lean", "BufNewFile *.lean" },
+		dependencies = { "neovim/nvim-lspconfig", "nvim-lua/plenary.nvim" },
+		opts = { mappings = true },
+	},
 	-- main color scheme
 	{
 		"sainnhe/gruvbox-material",
@@ -343,6 +388,9 @@ require("lazy").setup({
 					["--layout"] = "default",
 				},
 			})
+			vim.keymap.set("n", "<leader>fs", function()
+				require("fzf-lua").live_grep()
+			end)
 			-- when using C-p for quick file open, pass the file list through
 			--
 			--   https://github.com/jonhoo/proximity-sort
@@ -387,6 +435,40 @@ require("lazy").setup({
 			-- Setup language servers.
 			vim.lsp.enable("dartls")
 			vim.lsp.enable("gopls")
+			vim.lsp.enable("ols")
+			vim.lsp.enable("glsl_analyzer")
+
+			-- TypeScript / React Native
+			-- npm/bun i -g @vtsls/language-server @tailwindcss/language-server
+			vim.lsp.config("vtsls", {
+				settings = {
+					typescript = {
+						-- inlay hints stay off (see LspAttach below), but keep
+						-- the useful diagnostics
+						preferences = { importModuleSpecifier = "non-relative" },
+						updateImportsOnFileMove = { enabled = "always" },
+						tsserver = { maxTsServerMemory = 8192 },
+					},
+				},
+			})
+			if vim.fn.executable("vtsls") == 1 then
+				vim.lsp.enable("vtsls")
+			end
+
+			-- biome: lint + format diagnostics; picks up node_modules/.bin/biome
+			vim.lsp.enable("biome")
+
+			-- nativewind = tailwind classes in className
+			if vim.fn.executable("tailwindcss-language-server") == 1 then
+				vim.lsp.config("tailwindcss", {
+					settings = {
+						tailwindCSS = {
+							classAttributes = { "class", "className", "tw", "style" },
+						},
+					},
+				})
+				vim.lsp.enable("tailwindcss")
+			end
 
 			-- Bash LSP
 			--if vim.fn.executable("bash-language-server") == 1 then
@@ -417,9 +499,10 @@ require("lazy").setup({
 					-- See `:help vim.lsp.*` for documentation on any of the below functions
 					local opts = { buffer = ev.buf }
 					vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
-					vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+					-- fzf pickers close on select (quickfix list stays open)
+					vim.keymap.set("n", "gd", "<cmd>FzfLua lsp_definitions<cr>", opts)
 					vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
-					vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)
+					vim.keymap.set("n", "gi", "<cmd>FzfLua lsp_implementations<cr>", opts)
 					vim.keymap.set("n", "<C-k>", vim.lsp.buf.signature_help, opts)
 					vim.keymap.set("n", "<leader>wa", vim.lsp.buf.add_workspace_folder, opts)
 					vim.keymap.set("n", "<leader>wr", vim.lsp.buf.remove_workspace_folder, opts)
@@ -429,7 +512,7 @@ require("lazy").setup({
 					--vim.keymap.set('n', '<space>D', vim.lsp.buf.type_definition, opts)
 					vim.keymap.set("n", "<leader>r", vim.lsp.buf.rename, opts)
 					vim.keymap.set({ "n", "v" }, "<leader>a", vim.lsp.buf.code_action, opts)
-					vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
+					vim.keymap.set("n", "gr", "<cmd>FzfLua lsp_references<cr>", opts)
 					vim.keymap.set("n", "<leader>f", function()
 						vim.lsp.buf.format({ async = true })
 					end, opts)
@@ -440,6 +523,10 @@ require("lazy").setup({
 					if client.server_capabilities.inlayHintProvider then
 						vim.lsp.inlay_hint.enable(false, { bufnr = bufnr })
 					end
+
+					-- nvim 0.12 turns LSP document colors on by default; tailwindcss
+					-- then paints every class name and hex literal.
+					vim.lsp.document_color.enable(false, { bufnr = ev.buf })
 
 					-- None of this semantics tokens business.
 					-- https://www.reddit.com/r/neovim/comments/143efmd/is_it_possible_to_disable_treesitter_completely/
@@ -471,6 +558,8 @@ require("lazy").setup({
 					end,
 				},
 				mapping = cmp.mapping.preset.insert({
+					["<C-k>"] = cmp.mapping.select_prev_item(),
+					["<C-j>"] = cmp.mapping.select_next_item(),
 					["<C-b>"] = cmp.mapping.scroll_docs(-4),
 					["<C-f>"] = cmp.mapping.scroll_docs(4),
 					["<C-Space>"] = cmp.mapping.complete(),
@@ -510,15 +599,25 @@ require("lazy").setup({
 			formatters_by_ft = {
 				lua = { "stylua" },
 				python = { "isort", "black" },
-				javascript = { "prettierd", "prettier", stop_after_first = true },
 				dart = { "dart_format" },
+				odin = { "odinfmt" },
+				-- web: biome first (format + organize imports + safe fixes),
+				-- prettier only where there's no biome config
+				javascript = { "biome-check", "prettierd", "prettier", stop_after_first = true },
+				javascriptreact = { "biome-check", "prettierd", "prettier", stop_after_first = true },
+				typescript = { "biome-check", "prettierd", "prettier", stop_after_first = true },
+				typescriptreact = { "biome-check", "prettierd", "prettier", stop_after_first = true },
+				json = { "biome-check", "prettierd", "prettier", stop_after_first = true },
+				jsonc = { "biome-check", "prettierd", "prettier", stop_after_first = true },
+				css = { "biome-check", "prettierd", "prettier", stop_after_first = true },
 			},
 			-- Set default options
 			default_format_opts = {
 				lsp_format = "fallback",
 			},
-			-- Set up format-on-save
-			format_on_save = { timeout_ms = 500 },
+			-- Set up format-on-save. biome-check on a big tsx file can take a
+			-- moment, so give it more than the default budget.
+			format_on_save = { timeout_ms = 2000, lsp_format = "fallback" },
 			-- Customize formatters
 			formatters = {},
 		},
@@ -563,6 +662,61 @@ require("lazy").setup({
 		end,
 	},
 	{
+		"stevearc/overseer.nvim",
+		---@module 'overseer'
+		---@type overseer.SetupOpts
+		opts = {},
+		keys = {
+			{ "<leader><leader>x", "<cmd>OverseerRun<cr>", desc = "run project" },
+			{ "<leader>xt", "<cmd>OverseerToggle<cr>", desc = "toggle run " },
+		},
+	},
+	-- local PR-style review; exports (C / q) land in an inbox a Claude session
+	-- watches via /review-listen. <leader>v prefix: <leader>r is LSP rename.
+	{
+		"georgeguimaraes/review.nvim",
+		version = "*",
+		dependencies = {
+			"esmuellert/codediff.nvim",
+			"MunifTanjim/nui.nvim",
+		},
+		event = "VeryLazy",
+		keys = {
+			{
+				"<leader>vr",
+				function()
+					-- current branch vs repo base (per-repo `git config review.base`, default origin/main), incl. uncommitted work
+					local root = vim.fn.systemlist({ "git", "rev-parse", "--show-toplevel" })[1]
+					local base = vim.fn.systemlist({ "git", "-C", root, "config", "--get", "review.base" })[1]
+					if not base or base == "" then base = "origin/main" end
+					require("review").open_branch(vim.fn.systemlist({ "git", "branch", "--show-current" })[1], base)
+				end,
+				desc = "Review current branch vs repo base",
+			},
+			{ "<leader>vw", "<cmd>Review<cr>", desc = "Review working tree" },
+			{ "<leader>vn", ":Review note<cr>", mode = { "n", "v" }, desc = "Review: note here" },
+		},
+		config = function()
+			require("codediff").setup({
+				diff = { highlight_added_deleted_files = true },
+				keymaps = { view = { next_hunk = "<leader>j", prev_hunk = "<leader>k" } },
+			})
+			require("review").setup({
+				keymaps = { next_comment = "<leader>n", prev_comment = "<leader>N" },
+				export = {
+					on_export = function(markdown)
+						local inbox = vim.fn.stdpath("state") .. "/review/inbox.md"
+						vim.fn.mkdir(vim.fn.fnamemodify(inbox, ":h"), "p")
+						local root = vim.trim(vim.fn.system({ "git", "rev-parse", "--show-toplevel" }))
+						local header = ("--- review batch %s repo=%s"):format(os.date("%H:%M:%S"), root)
+						vim.fn.writefile(vim.split(header .. "\n" .. markdown .. "\n--- end batch", "\n"), inbox, "a")
+						vim.notify("review: sent to Claude")
+					end,
+				},
+			})
+		end,
+	},
+	{
 		"nvim-treesitter/nvim-treesitter",
 		build = ":TSUpdate",
 		lazy = false,
@@ -583,12 +737,12 @@ require("lazy").setup({
 			-- 		return not vim.tbl_contains(alreadyInstalled, p)
 			-- 	end)
 			-- 	:totable()
-			treesitter.install(filetypes)
+			treesitter.install(ts_parsers)
 		end,
 
 		init = function()
 			vim.api.nvim_create_autocmd("FileType", {
-				pattern = filetypes,
+				pattern = ts_filetypes,
 				callback = function()
 					vim.treesitter.start()
 				end,
