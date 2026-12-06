@@ -1,34 +1,62 @@
-# My dotfiles
+# dotfiles
 
-This directory contains the dotfiles for my system
+Arch Linux + Hyprland setup, symlinked into `$HOME` with GNU stow.
 
-## Requirements
+**Public repo**: no secrets, tokens, or work/project content.
 
-Ensure you have the following installed on your system
+## Contents
 
-### Git
+| Area | Files |
+|---|---|
+| Desktop | `.config/hypr` (Hyprland `hyprland.lua`, hypridle, hyprlock, hyprpaper), `.config/waybar`, `.config/walker`, `.config/elephant` |
+| Terminal | `.config/alacritty`, `.config/fish` |
+| Editor | `.config/nvim` |
+| Git | `.gitconfig`, `.config/git/ignore`, `.config/lazygit` |
+| Claude Code | `.claude/CLAUDE.md` (personal instructions), `.claude/statusline.sh` |
+| Planning | `.taskrc`, `.config/taskwarrior-tui` (number-key shortcut scripts) |
+| Packages | `pkglist.txt`, repo-only (not stowed) |
 
+Not tracked on purpose: `~/.claude/settings.json` (Claude Code rewrites it), `fish_variables`, htop (rewrites its config, breaking the link), anything with credentials (`gh`, `gcloud`, `aws`, `ssh`).
+
+## Install
+
+```sh
+sudo pacman -S --needed git stow
+git clone https://github.com/rudenkoRD/dotfiles.git ~/.dotfiles   # SSH host alias isn't set up yet on a fresh machine
+cd ~/.dotfiles
+
+# packages
+sudo pacman -S --needed - < <(sed -n '/^# aur/q;/^[^#]/p' pkglist.txt)
+yay -S --needed $(sed -n '/^# aur/,$p' pkglist.txt | grep -v '^#')
+
+# links: dry run first, then for real
+stow -n -v --no-folding .
+stow -v --no-folding .
+
+chsh -s /usr/bin/fish
 ```
-pacman -S git
+
+Always use `--no-folding`. Without it, stow links whole directories (e.g. `~/.claude`) when they don't exist yet, and apps then write their runtime state into this repo.
+
+If stow reports a conflict, a real file already exists at the target. Move it aside, or run `stow --adopt --no-folding .`, which pulls it into the repo; check `git diff` afterwards.
+
+### After install
+
+- Claude Code workflow plugin (private repo, `gh auth login` first): `claude plugin marketplace add rudenkoRD/ai-kit && claude plugin install workflow@ai-kit`.
+- Per-repo review base for `<leader>vr` in nvim: `git config review.base origin/staging` (default `origin/main`).
+
+## Adding a config
+
+```sh
+mkdir -p ~/.dotfiles/.config/<app>
+mv ~/.config/<app>/<file> ~/.dotfiles/.config/<app>/
+cd ~/.dotfiles && stow -v --no-folding .
 ```
 
-### Stow
+Track individual files, not app state directories. If a package is needed, add it to `pkglist.txt`. Before committing, grep for secrets and work references.
 
-```
-pacman -S stow
-```
+## Remove links
 
-## Installation
-
-First, check out the dotfiles repo in your $HOME directory using git
-
-```
-$ git clone git@github.com-rudenkoRD:rudenkoRD/dotfiles.git .dotfiles
-$ cd .dotfiles
-```
-
-then use GNU stow to create symlinks
-
-```
-$ stow .
+```sh
+cd ~/.dotfiles && stow -D .
 ```
