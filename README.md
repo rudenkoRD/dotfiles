@@ -2,8 +2,6 @@
 
 Arch Linux + Hyprland setup, symlinked into `$HOME` with GNU stow.
 
-**Public repo**: no secrets, tokens, or work/project content.
-
 ## Contents
 
 | Area | Files |
