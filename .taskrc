@@ -66,3 +66,11 @@ report.actions.sort=scheduled+,priority-
 uda.taskwarrior-tui.shortcuts.1=~/.config/taskwarrior-tui/sch-today.sh
 uda.taskwarrior-tui.shortcuts.2=~/.config/taskwarrior-tui/sch-tomorrow.sh
 uda.taskwarrior-tui.shortcuts.3=~/.config/taskwarrior-tui/unschedule.sh
+uda.taskwarrior-tui.shortcuts.4=~/.local/bin/tw-claude
+uda.taskwarrior-tui.shortcuts.5=~/.local/bin/tw-open
+
+# Claude workflow: tag picks the skill tw-claude runs on the key (first word of description):
+# +groom, +impl, +review, +qa; anything else = plain claude with description + notes.
+# pr: PR url (set by tw-pr-sync). Annotations = notes for Claude.
+uda.pr.type=string
+uda.pr.label=PR

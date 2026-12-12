@@ -3,19 +3,9 @@ name_pretty = "Actions"
 hide_name_pretty_prefix = true
 
 [[entries]]
-text = "ticket"
-subtext = "claude /ticket <clipboard>"
-actions = { "run" = "/home/ruslan/.local/bin/claude-action ticket" }
-
-[[entries]]
-text = "review"
-subtext = "claude /review <clipboard>"
-actions = { "run" = "/home/ruslan/.local/bin/claude-action review" }
-
-[[entries]]
-text = "qa_summary"
-subtext = "claude /qa_summary <clipboard>"
-actions = { "run" = "/home/ruslan/.local/bin/claude-action qa_summary" }
+text = "tasks"
+subtext = "taskwarrior-tui, today"
+actions = { "run" = "alacritty --title tasks -e taskwarrior-tui -r today" }
 
 [[entries]]
 text = "cd"

@@ -1,0 +1,4 @@
+#!/bin/bash
+# Open the task's link (pr, else first URL in annotations) in its default app.
+url=$(task "$1" export | jq -r '.[0] | .pr // ([.annotations[]?.description | scan("https?://\\S+")] | first) // empty')
+[ -n "$url" ] && setsid -f xdg-open "$url" >/dev/null 2>&1 || notify-send tw-open "No link on task"

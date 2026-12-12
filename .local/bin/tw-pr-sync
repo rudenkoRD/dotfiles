@@ -1,0 +1,21 @@
+#!/bin/bash
+# Sync GitHub review requests into taskwarrior: add new ones (+review, today), close ones no longer requested.
+set -o pipefail
+prs=$(gh search prs --review-requested=@me --state=open --json url,title,number,repository) || exit 1
+have=$(task status:pending +review export | jq -r '.[] | "\(.uuid) \(.pr // "")"')
+
+jq -c '.[]' <<<"$prs" | while read -r p; do
+  url=$(jq -r .url <<<"$p"); title=$(jq -r .title <<<"$p")
+  awk -v u="$url" '$2 == u {f=1} END {exit !f}' <<<"$have" && continue
+  key=$(grep -oE '[A-Z][A-Z0-9]+-[0-9]+' <<<"$title" | head -1)
+  [ -n "$key" ] || key=$(jq -r '"\(.repository.name)#\(.number)"' <<<"$p")
+  desc="$key $title"; [[ $title == "$key"* ]] && desc=$title
+  task rc.verbose=nothing add +review pr:"$url" sch:today -- "$desc"
+  notify-send "Review requested" "$title"
+done
+
+while read -r uuid url; do
+  [ -n "$url" ] && ! jq -e --arg u "$url" 'any(.[]; .url == $u)' <<<"$prs" >/dev/null &&
+    task rc.verbose=nothing rc.confirmation=off "$uuid" done
+done <<<"$have"
+true

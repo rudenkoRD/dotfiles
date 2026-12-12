@@ -11,7 +11,7 @@ Arch Linux + Hyprland setup, symlinked into `$HOME` with GNU stow.
 | Editor | `.config/nvim` |
 | Git | `.gitconfig`, `.config/git/ignore`, `.config/lazygit` |
 | Claude Code | `.claude/CLAUDE.md` (personal instructions), `.claude/statusline.sh` |
-| Planning | `.taskrc`, `.config/taskwarrior-tui` (number-key shortcut scripts) |
+| Planning | `.taskrc`, `.config/taskwarrior-tui` (number-key shortcut scripts), `.local/bin/tw-*`, `.config/systemd/user/tw-pr-sync.*` |
 | Packages | `pkglist.txt`, repo-only (not stowed) |
 
 Not tracked on purpose: `~/.claude/settings.json` (Claude Code rewrites it), `fish_variables`, htop (rewrites its config, breaking the link), anything with credentials (`gh`, `gcloud`, `aws`, `ssh`).
@@ -40,8 +40,20 @@ If stow reports a conflict, a real file already exists at the target. Move it as
 
 ### After install
 
-- Claude Code workflow plugin (private repo, `gh auth login` first): `claude plugin marketplace add rudenkoRD/ai-kit && claude plugin install workflow@ai-kit`.
+- Claude Code workflow plugin (private repo, `gh auth login` first): `claude plugin marketplace add rudenkoRD/ai-kit && claude plugin install dev@ai-kit`.
+- Planning: `echo <claude workspace dir> > ~/.config/tw-claude.conf` (untracked, default `$HOME`), `systemctl --user enable --now tw-pr-sync.timer`.
 - Per-repo review base for `<leader>vr` in nvim: `git config review.base origin/staging` (default `origin/main`).
+
+## Planning
+
+Taskwarrior is the day plan; each task can own a Claude session (session id = task uuid).
+
+- Description starts with the ticket key: `ABC-123 short title`.
+- Tag picks what `tw-claude` runs: `+groom` → `/dev:groom KEY`, `+impl` → `/dev:implement KEY`, `+review` → `/dev:review KEY`, `+qa` → `/dev:qa-summary KEY`; anything else → plain `claude` with description and notes.
+- Annotations are notes for Claude: all of them on first start, only new ones on resume.
+- taskwarrior-tui keys: `1` today, `2` tomorrow, `3` unschedule, `4` start/resume Claude, `5` open link (`pr:` or first URL in notes).
+- `tw-pr-sync` (timer, 10 min): review requests → `+review` tasks for today with a notification; done once no longer requested.
+- Evening planning: `/dev:plan` (ai-kit) in the workspace.
 
 ## Adding a config
 

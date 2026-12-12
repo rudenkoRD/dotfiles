@@ -1,0 +1,6 @@
+[Unit]
+Description=Sync GitHub review requests into taskwarrior
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/tw-pr-sync

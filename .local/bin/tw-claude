@@ -1,0 +1,39 @@
+#!/bin/bash
+# Start or resume the Claude session of a task (taskwarrior-tui shortcut; args = task uuids).
+# Session id = task uuid. Tag picks the skill; annotations are notes (only new ones on resume).
+uuid=$1
+dir=$(cat ~/.config/tw-claude.conf 2>/dev/null); dir=${dir/#\~/$HOME}; dir=${dir:-$HOME}
+t=$(task "$uuid" export | jq '.[0]') || exit 1
+desc=$(jq -r .description <<<"$t")
+key=${desc%% *}; [[ $key =~ ^[A-Z][A-Z0-9]+-[0-9]+$ ]] || key=
+pr=$(jq -r '.pr // empty' <<<"$t")
+session=~/.claude/projects/$(sed 's/[^a-zA-Z0-9]/-/g' <<<"$dir")/$uuid.jsonl
+
+notes_since() {  # annotations newer than $1 (epoch), one per line
+  jq -r --argjson since "$1" '.annotations // [] | .[]
+    | select((.entry | strptime("%Y%m%dT%H%M%SZ") | mktime) > $since) | .description' <<<"$t"
+}
+
+if [ -f "$session" ]; then
+  cmd=(claude --resume "$uuid")
+  notes=$(notes_since "$(stat -c %Y "$session")")
+  [ -n "$notes" ] && cmd+=("$notes")
+else
+  notes=$(notes_since 0)
+  skill=
+  for tag in $(jq -r '.tags // [] | .[]' <<<"$t"); do
+    case $tag in
+      groom) skill=dev:groom ;; impl) skill=dev:implement ;;
+      review) skill=dev:review ;; qa) skill=dev:qa-summary ;;
+    esac
+  done
+  if [ -n "$skill" ] && [ -n "$key" ]; then
+    prompt="/$skill $key ${notes//$'\n'/ }"
+  else
+    prompt=$(printf '%s\n' "$desc" "$pr" "$notes" | sed '/^$/d')
+  fi
+  cmd=(claude --session-id "$uuid" -n "$desc" "$prompt")
+fi
+
+task "$uuid" start >/dev/null 2>&1
+setsid -f alacritty --title "$desc" --working-directory "$dir" -e "${cmd[@]}" >/dev/null 2>&1

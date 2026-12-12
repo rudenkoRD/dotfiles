@@ -1,0 +1,9 @@
+[Unit]
+Description=Sync GitHub review requests every 10 minutes
+
+[Timer]
+OnBootSec=1m
+OnUnitActiveSec=10m
+
+[Install]
+WantedBy=timers.target
