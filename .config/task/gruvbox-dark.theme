@@ -1,0 +1,75 @@
+# Gruvbox dark (256-color) for Taskwarrior / taskwarrior-tui
+# bg 235 · bg1 237 · gray 245 · fg 223 · red 167 · green 142 · yellow 214
+# blue 109 · purple 175 · aqua 108 · orange 208
+rule.precedence.color=deleted,completed,active,keyword.,tag.,project.,overdue,scheduled,due.today,due,blocked,blocking,recurring,tagged,uda.
+
+# General
+color.label=color245
+color.label.sort=color245
+color.alternate=
+color.header=color214
+color.footnote=color108
+color.warning=bold color208
+color.error=color167
+color.debug=color109
+
+# Task state
+color.completed=color245
+color.deleted=color245
+color.active=color235 on color142
+color.recurring=color108
+color.scheduled=
+color.until=
+color.blocked=color245
+color.blocking=color208
+
+# Project / tag
+color.project.none=
+color.tagged=
+color.tag.none=
+color.tag.next=color175
+# Kind tags (launcher)
+color.tag.impl=color109
+color.tag.groom=color175
+color.tag.review=color108
+color.tag.qa=color214
+color.tag.deploy=color208
+color.tag.support=color142
+color.tag.slack=color142
+
+# Priority
+color.uda.priority.H=bold
+color.uda.priority.M=
+color.uda.priority.L=color245
+
+# Due
+color.due=color214
+color.due.today=color208
+color.overdue=bold color167
+
+# Calendar
+color.calendar.due=color235 on color214
+color.calendar.due.today=color235 on color208
+color.calendar.overdue=color235 on color167
+color.calendar.holiday=color235 on color175
+color.calendar.scheduled=color235 on color108
+color.calendar.today=color235 on color109
+color.calendar.weekend=on color236
+color.calendar.weeknumber=color245
+
+# Reports
+color.burndown.done=on color142
+color.burndown.pending=on color167
+color.burndown.started=on color214
+color.history.add=color235 on color109
+color.history.delete=color235 on color167
+color.history.done=color235 on color142
+color.summary.background=on color237
+color.summary.bar=color235 on color142
+
+# Sync / undo
+color.sync.added=color142
+color.sync.changed=color214
+color.sync.rejected=color167
+color.undo.before=color167
+color.undo.after=color142

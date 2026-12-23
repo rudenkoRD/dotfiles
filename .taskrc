@@ -9,7 +9,8 @@ news.version=3.5.0
 #hooks.location=~/.config/task/hooks
 
 # Color theme (uncomment one to use)
-include default.theme
+editor=nvim
+include ~/.config/task/gruvbox-dark.theme
 #include light-16.theme
 #include light-256.theme
 #include bubblegum-256.theme
@@ -63,11 +64,8 @@ report.actions.labels=ID,P,Sch,Due,Description
 report.actions.sort=scheduled+,priority-
 
 # taskwarrior-tui: number-key shortcuts on selected/marked tasks
-uda.taskwarrior-tui.shortcuts.1=~/.config/taskwarrior-tui/sch-today.sh
-uda.taskwarrior-tui.shortcuts.2=~/.config/taskwarrior-tui/sch-tomorrow.sh
-uda.taskwarrior-tui.shortcuts.3=~/.config/taskwarrior-tui/unschedule.sh
-uda.taskwarrior-tui.shortcuts.4=~/.local/bin/tw-claude
-uda.taskwarrior-tui.shortcuts.5=~/.local/bin/tw-open
+uda.taskwarrior-tui.shortcuts.1=~/.local/bin/tw-claude
+uda.taskwarrior-tui.shortcuts.2=~/.local/bin/tw-open
 
 # Claude workflow: tag picks the skill tw-claude runs on the key (first word of description):
 # +groom, +impl, +review, +qa; anything else = plain claude with description + notes.

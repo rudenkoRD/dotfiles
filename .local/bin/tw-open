@@ -1,4 +1,7 @@
 #!/bin/bash
-# Open the task's link (pr, else first URL in annotations) in its default app.
+# Open the task's link (pr, else first URL in annotations) in the browser, then focus it (Hyprland).
 url=$(task "$1" export | jq -r '.[0] | .pr // ([.annotations[]?.description | scan("https?://\\S+")] | first) // empty')
-[ -n "$url" ] && setsid -f xdg-open "$url" >/dev/null 2>&1 || notify-send tw-open "No link on task"
+[ -z "$url" ] && { notify-send tw-open "No link on task"; exit; }
+setsid -f xdg-open "$url" >/dev/null 2>&1
+class=$(xdg-settings get default-web-browser | sed 's/\.desktop$//')
+sleep 0.3; hyprctl dispatch "hl.dsp.focus({ window = \"class:$class\" })" >/dev/null
