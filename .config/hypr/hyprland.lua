@@ -41,8 +41,8 @@ hl.config({
     master  = { new_status = "master" },
     misc = { force_default_wallpaper = -1, disable_hyprland_logo = false },
     input = {
-        kb_layout = "us",
-        kb_options = "ctrl:nocaps",
+        kb_layout = "us,ru,ua",
+        kb_options = "ctrl:nocaps,grp:toggle",
         follow_mouse = 1,
         sensitivity = -0.3,
         scroll_factor = 0.3,

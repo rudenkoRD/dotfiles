@@ -5,7 +5,19 @@
     "spacing": 4, // Gaps between modules (4px)
     "modules-left": ["hyprland/workspaces"],
     "modules-center": ["hyprland/window"],
-    "modules-right": ["network", "pulseaudio", "temperature", "clock"],
+    "modules-right": ["network", "pulseaudio", "memory", "temperature", "hyprland/language", "clock"],
+    "memory": {
+        "interval": 5,
+        "format": "󰍛 {percentage}%",
+        "tooltip-format": "RAM {used:0.1f}/{total:0.1f} GiB\nSwap {swapUsed:0.1f}/{swapTotal:0.1f} GiB",
+        "states": { "warning": 70, "critical": 85 },
+        "on-click": "alacritty -e htop --sort-key=PERCENT_MEM"
+    },
+    "hyprland/language": {
+        "format": "󰌌 {short}",
+        "tooltip-format": "{long} · Right Alt to switch",
+        "on-click": "hyprctl switchxkblayout all next"
+    },
     "clock": {
         "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
         "format": "<span foreground='#8ec07c'>  </span>{:%a %d %H:%M}"
