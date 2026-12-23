@@ -699,6 +699,7 @@ require("lazy").setup({
 		config = function()
 			require("codediff").setup({
 				diff = { highlight_added_deleted_files = true },
+				explorer = { focus_on_select = true },
 				keymaps = { view = { next_hunk = "<leader>j", prev_hunk = "<leader>k" } },
 			})
 			require("review").setup({
