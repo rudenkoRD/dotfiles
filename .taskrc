@@ -72,5 +72,5 @@ uda.taskwarrior-tui.shortcuts.2=~/.local/bin/tw-open
 # pr: PR url (set by tw-pr-sync). Annotations = notes for Claude.
 uda.pr.type=string
 uda.pr.label=PR
-urgency.user.tag.hold.coefficient=-15
-color.tag.hold=color245 on color237
+urgency.user.tag.waiting.coefficient=-15
+color.tag.waiting=color243
