@@ -73,4 +73,4 @@ uda.taskwarrior-tui.shortcuts.2=~/.local/bin/tw-open
 uda.pr.type=string
 uda.pr.label=PR
 urgency.user.tag.hold.coefficient=-15
-color.tag.hold=color8
+color.tag.hold=color245 on color237
